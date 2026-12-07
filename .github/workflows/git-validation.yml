@@ -31,7 +31,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install dependencies
         run: |
@@ -224,7 +223,8 @@ jobs:
 
           if [ "${{ needs.validate-branch.result }}" != "success" ] || \
              [ "${{ needs.validate-commits.result }}" != "success" ] || \
-             [ "${{ needs.validate-pr-title.result }}" != "success" ]; then
+             { [ "${{ needs.validate-pr-title.result }}" != "success" ] && \
+               [ "${{ needs.validate-pr-title.result }}" != "skipped" ]; }; then
             echo "❌ Some validations failed. Please fix the issues above."
             exit 1
           fi
