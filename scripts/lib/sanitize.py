@@ -153,19 +153,12 @@ def get_security_report(text: str) -> str:
 
     report = ["⚠️  Security Scan Results:", ""]
 
-    # Group by pattern type
-    by_type = {}
-    for pattern_name, value in findings:
-        if pattern_name not in by_type:
-            by_type[pattern_name] = []
-        by_type[pattern_name].append(value)
+    # Group by pattern type (counts only: never echo detected values to logs)
+    by_type: dict[str, int] = {}
+    for pattern_name, _value in findings:
+        by_type[pattern_name] = by_type.get(pattern_name, 0) + 1
 
-    for pattern_name, values in sorted(by_type.items()):
-        report.append(f"  {pattern_name}: {len(values)} found")
-        for value in values[:3]:  # Show max 3 examples
-            preview = value[:20] + "..." if len(value) > 20 else value
-            report.append(f"    - {preview}")
-        if len(values) > 3:
-            report.append(f"    ... and {len(values) - 3} more")
+    for pattern_name, count in sorted(by_type.items()):
+        report.append(f"  {pattern_name}: {count} found")
 
     return "\n".join(report)
